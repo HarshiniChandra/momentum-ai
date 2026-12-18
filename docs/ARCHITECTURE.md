@@ -282,4 +282,3 @@ flowchart BT
 A frozen clock makes "Thursday morning" the same on every run, which is how midnight,
 daylight-saving and missed-day cases are tested. `make check` runs everything, locally and in CI.
 
-For design trade-offs and scaling, see [interview.md](interview.md).
