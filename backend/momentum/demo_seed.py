@@ -1,6 +1,8 @@
 """Original synthetic data: one finished week, then Monday and Tuesday of the next."""
 
+import os
 from datetime import UTC, date, datetime
+from pathlib import Path
 
 from momentum.domain.models import Habit
 from momentum.store.repo import NewEntry, Profile, Repo
@@ -31,3 +33,7 @@ def seed(repo: Repo) -> None:
         hour = 17 if part == "a" else 21
         at = datetime(day.year, day.month, day.day, hour, tzinfo=UTC)
         repo.add_entry(NewEntry(habit.id, minutes, None, None, at, TZ), f"demo-{day}-{part}")
+
+
+if __name__ == "__main__":
+    seed(Repo(Path(os.environ.get("MOMENTUM_DB", "momentum-demo.db"))))

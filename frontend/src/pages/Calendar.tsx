@@ -16,9 +16,9 @@ export function Calendar({ month: initial }: { month: string }) {
     <>
       <h1>Calendar</h1>
       <div className="row spread">
-        <button onClick={() => setMonth(shift(month, -1))}>Previous month</button>
-        <h2>{month}</h2>
-        <button onClick={() => setMonth(shift(month, 1))}>Next month</button>
+        <button onClick={() => setMonth(shift(month, -1))} aria-label="Previous month">←</button>
+        <h2>{new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })}</h2>
+        <button onClick={() => setMonth(shift(month, 1))} aria-label="Next month">→</button>
       </div>
       {!data ? <Loading error={error} retry={reload} /> : (
         <section className="card">

@@ -56,3 +56,4 @@ nav { position: fixed; bottom: 0; inset-inline: 0; display: flex; justify-conten
 nav button { border-color: transparent; }
 nav button[aria-current="page"] { background: var(--sage-soft); border-color: var(--sage); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.cell.missed { border: 2px dashed var(--accent); }

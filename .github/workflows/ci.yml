@@ -12,4 +12,6 @@ jobs:
         with:
           node-version: 24
       - run: make setup
+      - run: npx playwright install-deps chromium
+        working-directory: frontend
       - run: make check

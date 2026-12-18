@@ -1,16 +1,24 @@
-.PHONY: setup test check demo e2e
+.PHONY: setup test check demo reset-demo
 BE = cd backend && uv run
 
 setup:
 	cd backend && uv sync --frozen
-	if [ -f frontend/package.json ]; then cd frontend && npm ci; fi
+	cd frontend && npm ci && npx playwright install chromium
 
 test:
 	$(BE) pytest -q
-	if [ -f frontend/package.json ]; then cd frontend && npm test; fi
+	cd frontend && npm test
+	cd frontend && npm run e2e
 
 check:
 	$(BE) ruff check .
 	$(BE) mypy
 	$(MAKE) test
-	if [ -f frontend/package.json ]; then cd frontend && npm run typecheck && npm run lint && npm run build; fi
+	cd frontend && npm run typecheck && npm run lint && npm run build
+
+demo:
+	sh scripts/demo.sh
+
+# Removes only the demo database; it is re-seeded on the next `make demo`.
+reset-demo:
+	rm -f backend/momentum-demo.db

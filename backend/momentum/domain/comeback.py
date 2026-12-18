@@ -33,5 +33,5 @@ def comeback(
     return Comeback(
         missed_date=missed[0],
         missed_count=len(missed),
-        message=f"{lead} Even 5 minutes of {habit.name.lower()} is a real step.",
+        message=f"{lead} Just 5 minutes is a real step back to {habit.name.lower()}.",
     )
