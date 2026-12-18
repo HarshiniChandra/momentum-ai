@@ -31,7 +31,8 @@ export function App() {
   if (profile.data === undefined || !habits.data) {
     body = <Loading error={profile.error ?? habits.error} retry={reload} />;
   } else if (!profile.data || habits.data.length === 0) {
-    body = <Onboarding hasProfile={!!profile.data} onDone={reload} />;
+    body = <Onboarding hasProfile={!!profile.data} onProfileSaved={profile.reload}
+                       onDone={reload} />;
   } else {
     body = {
       Today: <Today />,

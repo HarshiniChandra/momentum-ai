@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { EntryRow } from "./components/EntryRow";
 import { StatusBadge } from "./components/StatusBadge";
 import { Calendar } from "./pages/Calendar";
+import { Onboarding } from "./pages/Onboarding";
 import { Today } from "./pages/Today";
 import { Weekly } from "./pages/Weekly";
 
@@ -101,4 +102,10 @@ it("edits distance and note along with minutes", async () => {
   fireEvent.change(screen.getByLabelText("Private note"), { target: { value: "nice" } });
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
   expect(bodies).toEqual([{ minutes: 10, distance_km: 1.5, journal: "nice" }]);
+});
+
+it("asks for the profile again if it disappears after onboarding mounted", () => {
+  const view = render(<Onboarding hasProfile onDone={() => {}} onProfileSaved={() => {}} />);
+  view.rerender(<Onboarding hasProfile={false} onDone={() => {}} onProfileSaved={() => {}} />);
+  expect(screen.getByLabelText("Your first name")).toBeTruthy();
 });

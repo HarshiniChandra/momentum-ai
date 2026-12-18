@@ -2,17 +2,19 @@ import { useState, type FormEvent } from "react";
 import { api } from "../api";
 import { HabitForm } from "../components/HabitForm";
 
-export function Onboarding({ onDone, hasProfile }: { onDone: () => void; hasProfile: boolean }) {
+interface Props { hasProfile: boolean; onProfileSaved: () => void; onDone: () => void }
+
+// The step comes from the server's data, never from a copy taken at mount.
+export function Onboarding({ hasProfile, onProfileSaved, onDone }: Props) {
   const [name, setName] = useState("");
   const [tz, setTz] = useState(Intl.DateTimeFormat().resolvedOptions().timeZone);
-  const [saved, setSaved] = useState(hasProfile);
   const [error, setError] = useState("");
 
   async function save(event: FormEvent) {
     event.preventDefault();
     try {
       await api("/profile", "PUT", { name, tz });
-      setSaved(true);
+      onProfileSaved();
     } catch (e) {
       setError((e as Error).message);
     }
@@ -23,7 +25,7 @@ export function Onboarding({ onDone, hasProfile }: { onDone: () => void; hasProf
       <h1>Never miss two days</h1>
       <p>Life gets busy. One missed day is fine. Momentum helps you come back.</p>
       <section className="card">
-        {saved ? <HabitForm onSaved={onDone} /> : (
+        {hasProfile ? <HabitForm onSaved={onDone} /> : (
           <form onSubmit={save}>
             <label>Your first name
               <input required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
