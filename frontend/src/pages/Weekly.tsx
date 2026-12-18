@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api, useApi, type Reflection, type WeeklyData } from "../api";
+import { HabitPicker } from "../components/HabitPicker";
 import { EntryRow } from "../components/EntryRow";
 import { Loading } from "../components/Loading";
 import { StatusBadge } from "../components/StatusBadge";
@@ -15,7 +16,11 @@ const weekday = (day: string) =>
 
 export function Weekly() {
   const [start, setStart] = useState<string>();
-  const { data, error, reload } = useApi<WeeklyData>(start ? `/weekly?week_start=${start}` : "/weekly");
+  const [habitId, setHabitId] = useState<number>();
+  const query = new URLSearchParams();
+  if (start) query.set("week_start", start);
+  if (habitId) query.set("habit_id", String(habitId));
+  const { data, error, reload } = useApi<WeeklyData>(query.size ? `/weekly?${query}` : "/weekly");
   const [reflection, setReflection] = useState<Reflection>();
   const [reflectError, setReflectError] = useState("");
   if (!data) return <Loading error={error} retry={reload} />;
@@ -25,13 +30,15 @@ export function Weekly() {
   const go = (n: number) => { setStart(addDays(first, n)); setReflection(undefined); };
   const reflect = () => {
     setReflectError("");
-    api<Reflection>("/reflection", "POST", { week_start: first }).then(
+    api<Reflection>("/reflection", "POST", { week_start: first, habit_id: habit.id }).then(
       setReflection, (e: Error) => setReflectError(e.message));
   };
 
   return (
     <>
       <h1>Your week</h1>
+      <HabitPicker value={habitId}
+                   onPick={(id) => { setHabitId(id); setReflection(undefined); }} />
       <div className="row spread">
         <button onClick={() => go(-7)}>Previous week</button>
         <h2>{first}</h2>

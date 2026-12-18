@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useApi, type CalendarData } from "../api";
+import { HabitPicker } from "../components/HabitPicker";
 import { Loading } from "../components/Loading";
 import { STATUS } from "../components/StatusBadge";
 
@@ -10,11 +11,14 @@ function shift(month: string, by: number): string {
 
 export function Calendar({ month: initial }: { month: string }) {
   const [month, setMonth] = useState(initial);
-  const { data, error, reload } = useApi<CalendarData>(`/calendar?month=${month}`);
+  const [habitId, setHabitId] = useState<number>();
+  const { data, error, reload } = useApi<CalendarData>(
+    `/calendar?month=${month}${habitId ? `&habit_id=${habitId}` : ""}`);
 
   return (
     <>
       <h1>Calendar</h1>
+      <HabitPicker value={habitId} onPick={setHabitId} />
       <div className="row spread">
         <button onClick={() => setMonth(shift(month, -1))} aria-label="Previous month">←</button>
         <h2>{new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })}</h2>

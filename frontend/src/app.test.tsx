@@ -1,8 +1,10 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { EntryRow } from "./components/EntryRow";
 import { StatusBadge } from "./components/StatusBadge";
 import { Calendar } from "./pages/Calendar";
 import { Today } from "./pages/Today";
+import { Weekly } from "./pages/Weekly";
 
 const habit = { id: 1, name: "Walk", kind: "walking", weekly_days: [0, 1], min_minutes: 10 };
 const todayBody = {
@@ -69,4 +71,34 @@ it("offers the calendar as a text list", async () => {
   })));
   render(<Calendar month="2026-12" />);
   expect(await screen.findByText("Wednesday, December 9: missed")).toBeTruthy();
+});
+
+it("lets you pick which habit the week shows", async () => {
+  const run = { ...habit, id: 2, name: "Run" };
+  const urls: string[] = [];
+  vi.stubGlobal("fetch", vi.fn((url: string) => {
+    urls.push(url);
+    if (url === "/api/habits") return ok([habit, run]);
+    return ok({ habit, entries: [], summary: {
+      scheduled: 0, completed: 0, pct: null, total_minutes: 0, rest_days: 0,
+      days: [{ day: "2026-12-07", status: "upcoming", minutes: 0 }],
+    } });
+  }));
+  render(<Weekly />);
+  fireEvent.change(await screen.findByLabelText("Habit"), { target: { value: "2" } });
+  await vi.waitFor(() => expect(urls).toContain("/api/weekly?habit_id=2"));
+});
+
+it("edits distance and note along with minutes", async () => {
+  const bodies: unknown[] = [];
+  vi.stubGlobal("fetch", vi.fn((_u: string, init?: RequestInit) => {
+    bodies.push(JSON.parse(String(init?.body)));
+    return ok({});
+  }));
+  const entry = { id: 3, habit_id: 1, minutes: 10, distance_km: null, journal: null, local_date: "2026-12-07" };
+  render(<ul><EntryRow entry={entry} onChanged={() => {}} /></ul>);
+  fireEvent.change(screen.getByLabelText("Distance (km)"), { target: { value: "1.5" } });
+  fireEvent.change(screen.getByLabelText("Private note"), { target: { value: "nice" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  expect(bodies).toEqual([{ minutes: 10, distance_km: 1.5, journal: "nice" }]);
 });
