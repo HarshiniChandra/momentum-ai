@@ -52,6 +52,8 @@ flowchart LR
   L -->|invalid, slow or failed| O
 ```
 
+Full walkthrough with flow charts: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 **Data flow.** A log carries a client `request_id`. The server stores the UTC instant plus the local
 date and IANA zone computed at write time. Reads load rows and pass them to pure functions, so
 status, completion and streaks are always computed and never stored.
