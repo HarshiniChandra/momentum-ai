@@ -12,7 +12,7 @@ export interface TodayData {
   habits: { habit: Habit; minutes: number; status: Status; streak: number;
             comeback: Comeback | null; entries: Entry[] }[];
 }
-export interface Day { day: string; status: Status; minutes: number }
+export interface Day { day: string; status: Status; minutes: number; target?: number }
 export interface WeeklyData {
   habit: Habit; entries: Entry[];
   summary: { scheduled: number; completed: number; pct: number | null; total_minutes: number;

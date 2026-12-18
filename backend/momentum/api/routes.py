@@ -89,7 +89,7 @@ def post_habit(body: HabitIn, request: Request) -> Any:
 @router.put("/habits/{habit_id}")
 def put_habit(habit_id: int, body: HabitIn, request: Request) -> Any:
     habit = Habit(habit_id, body.name, body.kind, frozenset(_weekdays(body)), body.min_minutes)
-    return _repo(request).save_habit(habit)
+    return _repo(request).save_habit(habit, _today(request))
 
 
 def _weekdays(body: HabitIn) -> set[int]:

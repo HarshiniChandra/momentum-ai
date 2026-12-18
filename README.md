@@ -74,7 +74,8 @@ Also: `/api/profile`, `/api/habits`, `/api/today`, `/api/weekly`, `/api/calendar
 
 **Rules.** Status is completed, partial, planned rest, missed or upcoming. Today and future days are
 never missed. Completion counts planned days that are over (plus today once completed). A missed day
-ends a streak; a partial day neither adds to it nor ends it.
+ends a streak; a partial day neither adds to it nor ends it. A changed goal or schedule applies from
+that day on; earlier days keep the rule they had. No comeback nudge appears on rest days.
 
 ## Enabling the live model (optional, costs money)
 
@@ -95,7 +96,6 @@ Do not expose it to a network. Export includes your journal; deletion requires t
 
 ## Limitations
 
-- Editing a habit's goal or schedule recalculates past weeks with the new values.
 - The UI logs at the current time only; there is no backdating form.
 - Strength and meditation are logged as minutes; no sets, reps or weights.
 - Habits can be added and edited but not deleted. A rest day applies to all habits.
@@ -105,4 +105,4 @@ Do not expose it to a network. Export includes your journal; deletion requires t
 
 ## Next
 
-30-day challenges, richer analytics, backdated logging, versioned habit schedules.
+30-day challenges, richer analytics, backdated logging.

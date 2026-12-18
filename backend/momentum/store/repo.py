@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from momentum.domain.models import Entry, Habit
+from momentum.domain.models import Entry, Habit, Rule
 from momentum.store.db import SCHEMA, connect
 
 
@@ -50,14 +50,23 @@ def _entry(row: Any) -> Entry:
     )
 
 
-def _habit(row: Any) -> Habit:
+def _days(text: str) -> frozenset[int]:
+    return frozenset(int(d) for d in text.split(",") if d)
+
+
+def _habit(row: Any, rules: list[Any]) -> Habit:
     return Habit(
         id=row["id"],
         name=row["name"],
         kind=row["kind"],
-        weekly_days=frozenset(int(d) for d in row["weekly_days"].split(",") if d),
+        weekly_days=_days(row["weekly_days"]),
         min_minutes=row["min_minutes"],
         start_date=date.fromisoformat(row["start_date"]) if row["start_date"] else None,
+        past_rules=tuple(
+            Rule(date.fromisoformat(r["until"]), _days(r["weekly_days"]), r["min_minutes"])
+            for r in rules
+            if r["habit_id"] == row["id"]
+        ),
     )
 
 
@@ -82,13 +91,20 @@ class Repo:
 
     def habits(self) -> list[Habit]:
         with connect(self.path) as db:
-            return [_habit(r) for r in db.execute("SELECT * FROM habits ORDER BY id")]
+            rules = db.execute("SELECT * FROM habit_rules ORDER BY until").fetchall()
+            return [_habit(r, rules) for r in db.execute("SELECT * FROM habits ORDER BY id")]
 
-    def save_habit(self, h: Habit) -> Habit:
-        """id 0 creates; any other id updates, keeping the original start date."""
+    def save_habit(self, h: Habit, today: date | None = None) -> Habit:
+        """id 0 creates; any other id updates from `today`, keeping earlier days' rules."""
         values = (h.name, h.kind, ",".join(map(str, sorted(h.weekly_days))), h.min_minutes)
         with connect(self.path) as db:
             if h.id:
+                if today:  # OR IGNORE: the first edit of a day holds the true old rule
+                    db.execute(
+                        "INSERT OR IGNORE INTO habit_rules SELECT id, ?, weekly_days,"
+                        " min_minutes FROM habits WHERE id=?",
+                        (today.isoformat(), h.id),
+                    )
                 cur = db.execute(
                     "UPDATE habits SET name=?, kind=?, weekly_days=?, min_minutes=? WHERE id=?",
                     (*values, h.id),
@@ -104,7 +120,7 @@ class Repo:
                     (*values, start),
                 )
                 habit_id = int(cur.lastrowid or 0)
-            return _habit(db.execute("SELECT * FROM habits WHERE id=?", (habit_id,)).fetchone())
+        return next(x for x in self.habits() if x.id == habit_id)
 
     def add_entry(self, e: NewEntry, request_id: str) -> Entry:
         """Idempotent: replaying a request ID returns the original row."""
@@ -175,12 +191,12 @@ class Repo:
         with connect(self.path) as db:
             return {
                 table: [dict(r) for r in db.execute(f"SELECT * FROM {table}")]
-                for table in ("profile", "habits", "entries", "rest_days")
+                for table in ("profile", "habits", "habit_rules", "entries", "rest_days")
             }
 
     def reset_demo(self) -> None:
         if not self.path.name.endswith("demo.db"):
             raise PermissionError(f"Refusing to reset non-demo database: {self.path.name}")
         with connect(self.path) as db:
-            for table in ("entries", "habits", "rest_days", "profile"):
+            for table in ("entries", "habit_rules", "habits", "rest_days", "profile"):
                 db.execute(f"DELETE FROM {table}")

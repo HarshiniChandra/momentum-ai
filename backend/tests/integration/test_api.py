@@ -137,3 +137,24 @@ def test_seed_twice_does_not_duplicate(tmp_path: Path) -> None:
 def test_foreign_host_is_refused(tmp_path: Path) -> None:
     c = client(tmp_path, now=datetime(2026, 12, 10, 16, tzinfo=UTC))
     assert c.get("/api/export", headers={"host": "evil.example"}).status_code == 400
+
+
+def test_editing_a_habit_leaves_past_days_as_they_were(tmp_path: Path) -> None:
+    c = client(tmp_path)
+    habit_id = c.get("/api/habits").json()[0]["id"]
+    body = {
+        "name": "Walk",
+        "kind": "walking",
+        "weekly_days": [0, 1, 2, 3, 4, 5, 6],
+        "min_minutes": 20,
+    }
+    assert c.put(f"/api/habits/{habit_id}", json=body).status_code == 200
+    # A second edit the same day must not replace the remembered old rule.
+    c.put(f"/api/habits/{habit_id}", json=body | {"min_minutes": 30})
+
+    last = c.get(f"/api/weekly?week_start={LAST_WEEK}").json()["summary"]
+    assert (last["completed"], last["scheduled"]) == (4, 5)
+    assert last["missed"] == ["2026-12-02"]
+    this = c.get(f"/api/weekly?week_start={THIS_WEEK}").json()["summary"]
+    assert [d["target"] for d in this["days"][:4]] == [10, 10, 10, 30]
+    assert "habit_rules" in c.get("/api/export").json()

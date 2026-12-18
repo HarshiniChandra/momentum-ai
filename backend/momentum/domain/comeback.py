@@ -3,6 +3,7 @@ from datetime import date
 
 from momentum.domain.history import past_scheduled
 from momentum.domain.models import Comeback, Entry, Habit, Status
+from momentum.domain.status import is_scheduled
 
 
 def comeback(
@@ -11,6 +12,8 @@ def comeback(
     today: date,
     rest_days: frozenset[date] = frozenset(),
 ) -> Comeback | None:
+    if not is_scheduled(habit, today, rest_days):
+        return None  # rest means rest: no nudge
     entries = list(entries)
     if any(e.habit_id == habit.id and e.local_date == today and e.minutes for e in entries):
         return None  # already back

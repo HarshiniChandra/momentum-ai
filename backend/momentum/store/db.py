@@ -12,6 +12,11 @@ CREATE TABLE IF NOT EXISTS habits (
     id INTEGER PRIMARY KEY, name TEXT NOT NULL, kind TEXT NOT NULL,
     weekly_days TEXT NOT NULL, min_minutes INTEGER NOT NULL, start_date TEXT
 );
+CREATE TABLE IF NOT EXISTS habit_rules (
+    habit_id INTEGER NOT NULL REFERENCES habits(id) ON DELETE CASCADE,
+    until TEXT NOT NULL, weekly_days TEXT NOT NULL, min_minutes INTEGER NOT NULL,
+    PRIMARY KEY (habit_id, until)
+);
 CREATE TABLE IF NOT EXISTS entries (
     id INTEGER PRIMARY KEY,
     habit_id INTEGER NOT NULL REFERENCES habits(id) ON DELETE CASCADE,

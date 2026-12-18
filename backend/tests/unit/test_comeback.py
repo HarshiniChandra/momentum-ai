@@ -27,3 +27,11 @@ def test_no_comeback_without_history() -> None:
     from dataclasses import replace
 
     assert comeback(replace(WALK, start_date=day(3)), [], today=day(3)) is None
+
+
+def test_no_nudge_on_a_chosen_rest_day() -> None:
+    assert comeback(WALK, WEEK[:3], today=day(3), rest_days=frozenset({day(3)})) is None
+
+
+def test_no_nudge_on_an_unscheduled_day() -> None:
+    assert comeback(WALK, WEEK[:4], today=day(5)) is None  # Saturday

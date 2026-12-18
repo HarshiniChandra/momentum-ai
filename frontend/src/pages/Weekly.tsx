@@ -56,7 +56,7 @@ export function Weekly() {
             <summary>
               <span className="day">{weekday(d.day)}</span>
               <span className="bar" aria-hidden="true">
-                <span style={{ width: `${Math.min(100, (d.minutes / habit.min_minutes) * 100)}%` }} />
+                <span style={{ width: `${Math.min(100, (d.minutes / (d.target ?? habit.min_minutes)) * 100)}%` }} />
               </span>
               <span>{d.minutes} min </span>
               <StatusBadge status={d.status} />

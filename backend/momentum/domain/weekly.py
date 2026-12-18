@@ -18,7 +18,8 @@ def weekly_summary(
     for offset in range(7):
         day = week_start + timedelta(days=offset)
         minutes = totals.get(day, 0)
-        days.append(DayResult(day, day_status(habit, day, minutes, today, rest_days), minutes))
+        status = day_status(habit, day, minutes, today, rest_days)
+        days.append(DayResult(day, status, minutes, habit.rule_on(day)[1]))
 
     # Only days that have been decided count: today joins once it is completed.
     decided = [
