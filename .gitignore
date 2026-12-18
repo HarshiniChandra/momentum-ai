@@ -1,0 +1,10 @@
+.superpowers/
+.env
+*.db
+.venv/
+node_modules/
+dist/
+__pycache__/
+.DS_Store
+test-results/
+playwright-report/
