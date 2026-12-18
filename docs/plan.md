@@ -5,7 +5,7 @@ Detailed plan: superpowers/plans/2026-12-18-momentum-ai-m1.md
 - [x] 3 Weekly summary, streaks, comeback
 - [x] 4 SQLite storage, time zones, idempotency
 - [x] 5 Reflection providers
-- [ ] 6 API
+- [x] 6 API
 - [ ] 7 Frontend
 - [ ] 8 Playwright and make demo
 - [ ] 9 README, examples, interview doc
