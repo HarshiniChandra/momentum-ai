@@ -1,0 +1,55 @@
+{
+  "request": "GET /api/weekly?week_start=2026-11-30",
+  "summary": {
+    "scheduled": 5,
+    "completed": 4,
+    "pct": 0.8,
+    "total_minutes": 50,
+    "days": [
+      {
+        "day": "2026-11-30",
+        "status": "completed",
+        "minutes": 10
+      },
+      {
+        "day": "2026-12-01",
+        "status": "completed",
+        "minutes": 10
+      },
+      {
+        "day": "2026-12-02",
+        "status": "missed",
+        "minutes": 0
+      },
+      {
+        "day": "2026-12-03",
+        "status": "completed",
+        "minutes": 20
+      },
+      {
+        "day": "2026-12-04",
+        "status": "completed",
+        "minutes": 10
+      },
+      {
+        "day": "2026-12-05",
+        "status": "planned_rest",
+        "minutes": 0
+      },
+      {
+        "day": "2026-12-06",
+        "status": "planned_rest",
+        "minutes": 0
+      }
+    ],
+    "missed": [
+      "2026-12-02"
+    ],
+    "rest_days": 2
+  },
+  "reflection": {
+    "text": "You completed 4 of 5 planned days, 50 minutes in total. After a missed day you came back on Thursday. That return is the habit.",
+    "mode": "offline-deterministic",
+    "fallback_reason": null
+  }
+}
