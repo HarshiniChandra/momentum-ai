@@ -101,7 +101,7 @@ Do not expose it to a network. Export includes your journal; deletion requires t
 - Habits can be added and edited but not deleted. A rest day applies to all habits.
 - The reply check covers counts and minutes, not every claim a model could word.
 - The comeback suggestion is rule-based and in-app. There are no notifications.
-- CI is configured but has never run (nothing has been pushed). Linux setup is unverified.
+- CI runs `make setup` and `make check` on Ubuntu. Local Linux use is otherwise untried.
 
 ## Next
 
