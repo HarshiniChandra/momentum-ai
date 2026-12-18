@@ -3,6 +3,11 @@ from datetime import date
 from momentum.domain.models import Habit, Status
 
 
+def is_scheduled(habit: Habit, day: date, rest_days: frozenset[date]) -> bool:
+    started = habit.start_date is None or day >= habit.start_date
+    return started and day.weekday() in habit.weekly_days and day not in rest_days
+
+
 def day_status(
     habit: Habit, day: date, minutes: int, today: date, rest_days: frozenset[date]
 ) -> Status:
@@ -11,7 +16,7 @@ def day_status(
         return Status.COMPLETED
     if minutes > 0:
         return Status.PARTIAL
-    if day in rest_days or day.weekday() not in habit.weekly_days:
+    if not is_scheduled(habit, day, rest_days):
         return Status.PLANNED_REST
     # Today is still open, so it is never "missed".
     return Status.MISSED if day < today else Status.UPCOMING

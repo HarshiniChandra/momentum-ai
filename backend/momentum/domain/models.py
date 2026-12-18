@@ -18,6 +18,7 @@ class Habit:
     kind: str
     weekly_days: frozenset[int]  # Monday=0
     min_minutes: int
+    start_date: date | None = None  # days before this are never counted
 
 
 @dataclass(frozen=True)
@@ -31,3 +32,28 @@ class Entry:
     tz: str
     journal: str | None
     request_id: str
+
+
+@dataclass(frozen=True)
+class DayResult:
+    day: date
+    status: Status
+    minutes: int
+
+
+@dataclass(frozen=True)
+class WeeklySummary:
+    scheduled: int
+    completed: int
+    pct: float | None
+    total_minutes: int
+    days: list[DayResult]
+    missed: list[date]
+    rest_days: int
+
+
+@dataclass(frozen=True)
+class Comeback:
+    missed_date: date
+    missed_count: int
+    message: str

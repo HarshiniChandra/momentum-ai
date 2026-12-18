@@ -2,7 +2,7 @@
 Detailed plan: superpowers/plans/2026-12-18-momentum-ai-m1.md
 - [x] 1 Scaffold
 - [x] 2 Day status and aggregation
-- [ ] 3 Weekly summary, streaks, comeback
+- [x] 3 Weekly summary, streaks, comeback
 - [ ] 4 SQLite storage, time zones, idempotency
 - [ ] 5 Reflection providers
 - [ ] 6 API
