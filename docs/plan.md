@@ -1,5 +1,4 @@
 # Milestone checklist
-Detailed plan: superpowers/plans/2026-12-18-momentum-ai-m1.md
 - [x] 1 Scaffold
 - [x] 2 Day status and aggregation
 - [x] 3 Weekly summary, streaks, comeback
