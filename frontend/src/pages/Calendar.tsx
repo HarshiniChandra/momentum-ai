@@ -1,0 +1,47 @@
+import { useState } from "react";
+import { useApi, type CalendarData } from "../api";
+import { Loading } from "../components/Loading";
+import { STATUS } from "../components/StatusBadge";
+
+function shift(month: string, by: number): string {
+  const [y, m] = month.split("-").map(Number) as [number, number];
+  return new Date(Date.UTC(y, m - 1 + by, 1)).toISOString().slice(0, 7);
+}
+
+export function Calendar({ month: initial }: { month: string }) {
+  const [month, setMonth] = useState(initial);
+  const { data, error, reload } = useApi<CalendarData>(`/calendar?month=${month}`);
+
+  return (
+    <>
+      <h1>Calendar</h1>
+      <div className="row spread">
+        <button onClick={() => setMonth(shift(month, -1))}>Previous month</button>
+        <h2>{month}</h2>
+        <button onClick={() => setMonth(shift(month, 1))}>Next month</button>
+      </div>
+      {!data ? <Loading error={error} retry={reload} /> : (
+        <section className="card">
+          <p>{data.habit.name}</p>
+          <div className="month" aria-hidden="true">
+            {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => <b key={i}>{d}</b>)}
+            {data.days.map((d, i) => (
+              <span key={d.day} className={`cell ${d.status}`}
+                    style={i === 0 ? { gridColumnStart: ((new Date(d.day).getUTCDay() + 6) % 7) + 1 } : undefined}>
+                {Number(d.day.slice(8))}
+                <small>{STATUS[d.status].mark}</small>
+              </span>
+            ))}
+          </div>
+          <p className="muted">
+            {Object.values(STATUS).map((s) => `${s.mark} ${s.label}`).join("   ")}
+          </p>
+          <details>
+            <summary>Read as a list</summary>
+            <ul>{data.text_equivalent.map((line) => <li key={line}>{line}</li>)}</ul>
+          </details>
+        </section>
+      )}
+    </>
+  );
+}
